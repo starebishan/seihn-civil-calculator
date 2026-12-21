@@ -1,5 +1,11 @@
 # Seihn Designs | Site quantities
 
+**[Open Seihn Civil Calculator for free](https://seihn-site-estimator.helpfulmoon8.chatgpt.site/)**
+
+The hosted app includes 34 construction calculators and 10 office worksheets. Estimate quantities, prepare a bill of quantities, and export CSV or print. No sign-up required. On your phone, tap **Install app** and wait for **Offline ready** before disconnecting.
+
+## Standalone version in this repository
+
 A mobile-friendly, offline quantity and cost calculator for small construction jobs in India. Open index.html in a modern browser. No server, account, tracking or external scripts.
 
 ## First estimate
