@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Site quantities · Seihn Designs</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f5f4ed;
+      color: #172f2d;
+      font: 16px/1.5 system-ui;
+    }
+    main {
+      width: min(940px, 93%);
+      margin: 24px auto;
+    }
+    header,
+    nav,
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    header {
+      letter-spacing: 2px;
+      font-size: 13px;
+      border-bottom: 1px solid #cdd4cc;
+      padding-bottom: 14px;
+    }
+    h1 {
+      font-size: clamp(30px, 5vw, 46px);
+      letter-spacing: -1.5px;
+      margin: 20px 0 14px;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+      padding: 11px;
+      border: 1px solid #cbd4d0;
+      border-radius: 9px;
+      background: white;
+      min-width: 0;
+    }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+    }
+    nav button {
+      flex: 1;
+      padding: 11px 2px;
+      font-size: 14px;
+    }
+    button[aria-pressed="true"],
+    .add {
+      background: #126657;
+      color: white;
+      border-color: #126657;
+    }
+    article {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 16px;
+      margin: 16px 0;
+    }
+    section,
+    aside {
+      background: white;
+      border-radius: 16px;
+      padding: 22px;
+    }
+    aside {
+      background: #103c38;
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+    svg {
+      position: absolute;
+      right: -8px;
+      top: 0;
+      width: 125px;
+      opacity: 0.48;
+    }
+    label,
+    small {
+      font-size: 13px;
+      font-weight: 550;
+    }
+    input,
+    select {
+      display: block;
+      width: 100%;
+      margin-top: 4px;
+    }
+    #fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 13px 0;
+    }
+    output {
+      display: block;
+      color: #c6f982;
+      font-size: clamp(28px, 4vw, 40px);
+      font-weight: 700;
+      margin: 42px 0 14px;
+      overflow-wrap: anywhere;
+    }
+    aside .row,
+    #items .row {
+      padding: 10px 0;
+      border-top: 1px solid #879c953d;
+      flex-wrap: wrap;
+    }
+    p {
+      font-size: 14px;
+    }
+    h2 {
+      margin: 0;
+      font-size: 20px;
+    }
+    .add {
+      width: 100%;
+    }
+    footer {
+      font-size: 13px;
+      padding: 15px 0;
+      color: #536863;
+    }
+    #items {
+      overflow-wrap: anywhere;
+    }
+    #items span {
+      flex: 1;
+      min-width: 115px;
+    }
+    #items button {
+      padding: 5px 10px;
+    }
+    button:disabled {
+      opacity: 0.5;
+    }
+    @media (max-width: 680px) {
+      article {
+        grid-template-columns: 1fr;
+      }
+      section,
+      aside {
+        padding: 16px;
+      }
+      main {
+        margin: 14px auto;
+      }
+      output {
+        margin: 24px 0 10px;
+      }
+      nav {
+        gap: 4px;
+      }
+      nav button {
+        font-size: 13px;
+      }
+    }
+  </style>
+  <main>
+    <header><b>◩ SEIHN DESIGNS</b><small>FIELD TOOLS / 01</small></header>
+    <h1>Site quantities</h1>
+    <nav aria-label="Work type"></nav>
+    <article>
+      <section>
+        <div class="row">
+          <label>Item name<input id="item" maxlength="55" /></label
+          ><label
+            >Dimensions<select id="unit">
+              <option>m</option>
+              <option>ft</option>
+              <option>mm</option>
+            </select></label
+          >
+        </div>
+        <div id="fields"></div>
+        <button class="add">+ Add to estimate</button>
+      </section>
+      <aside>
+        <svg
+          viewBox="0 0 160 120"
+          fill="none"
+          stroke="#c6f982"
+          aria-hidden="true"
+        >
+          <path
+            d="M10 40 85 5 150 36 75 72Z M10 40V70L75 103 150 66V36M75 72V103 M26 33L91 64M43 25L108 56M60 17L125 48M32 51L107 16M54 62L129 26"
+          />
+          <path stroke-dasharray="4 4" d="M85 5V35L10 70M85 35L150 66" />
+        </svg>
+        <small>WITH ALLOWANCE</small><output aria-live="polite"></output>
+        <div id="details"></div>
+        <p id="hint"></p>
+      </aside>
+    </article>
+    <section>
+      <div class="row">
+        <h2>Estimate</h2>
+        <button id="csv" disabled>Export CSV ↓</button>
+      </div>
+      <div id="items"></div>
+      <div class="row"><strong>Total cost</strong><b id="total">₹0</b></div>
+    </section>
+    <footer>
+      For preliminary quantities only. Check drawings, allowances and rates
+      before ordering. Entries last until you close or reload this page. Export
+      to keep a copy.
+    </footer>
+  </main>
+  <script>
+    const $ = (s) => document.querySelector(s),
+      money = (x) =>
+        "₹" + x.toLocaleString("en-IN", { maximumFractionDigits: 2 }),
+      fmt = (x) =>
+        x > 0 && x < 0.001
+          ? "<0.001"
+          : x.toLocaleString("en-IN", { maximumFractionDigits: 3 });
+    const modes = [
+      [
+        "Concrete",
+        "Footing",
+        ["Length", 2],
+        ["Width", 1.5],
+        ["Depth", 0.3],
+        ["Count", 1],
+      ],
+      [
+        "Blockwork",
+        "Wall",
+        ["Length", 5],
+        ["Height", 3],
+        ["Openings (m²)", 2],
+        ["Module length (mm)", 400],
+        ["Module height (mm)", 200],
+      ],
+      [
+        "Steel",
+        "Cut bars",
+        ["Cut length", 3.4],
+        ["Diameter (mm)", 12],
+        ["Bar count", 10],
+      ],
+      [
+        "Tiles",
+        "Floor",
+        ["Length", 4],
+        ["Width", 3],
+        ["Tile length (mm)", 600],
+        ["Tile width (mm)", 600],
+        ["Tiles per box", 4],
+      ],
+    ];
+    const units = ["m³", "blocks", "kg", "boxes"],
+      factors = { m: 1, ft: 0.3048, mm: 0.001 };
+    const notes = [
+      "Length × width × depth × count. Uses placed volume.",
+      "Enter block face dimensions including mortar joints. Openings always use m².",
+      "Uses steel density of 7,850 kg/m³. Include hooks, bends and laps in your cut length.",
+      "Uses full tile area and rounds up to whole boxes. Check layout and cuts.",
+    ];
+    let mode = 0,
+      current,
+      rows = [],
+      drafts = [];
+    function compute(i, v) {
+      const [a, b, c, d, e] = v,
+        up = (x) => Math.ceil(x - Number.EPSILON * Math.abs(x) * 8),
+        mult = 1 + v.at(-2) / 100;
+      let base, extra;
+      if (i === 0) {
+        base = a * b * c * d;
+        extra = ["Net volume", fmt(base) + " m³"];
+      }
+      if (i === 1) {
+        if (a * b <= c) throw Error("Openings must be smaller than the wall.");
+        base = ((a * b - c) * 1e6) / (d * e);
+        extra = ["Net wall area", fmt(a * b - c) + " m²"];
+      }
+      if (i === 2) {
+        base = a * c * Math.PI * (b / 2000) ** 2 * 7850;
+        extra = ["Cut length total", fmt(a * c) + " m"];
+      }
+      if (i === 3) {
+        base = (a * b * 1e6) / (c * d * e);
+        extra = ["Tiles required", fmt(up(base * e * mult))];
+      }
+      const qty = i % 2 ? Math.max(1, up(base * mult)) : base * mult,
+        cost = Math.round(qty * v.at(-1) * 100) / 100;
+      if (!(qty > 0 && qty < 1e12 && cost < 1e14))
+        throw Error("Check the dimensions and rate.");
+      return { extra, qty, cost };
+    }
+    function render(i) {
+      if ($("#fields").children.length)
+        drafts[mode] = [
+          $("#item").value,
+          ...Array.from(
+            document.querySelectorAll("#fields input"),
+            (x) => x.value,
+          ),
+        ];
+      mode = i;
+      const [name, label, ...params] = modes[i],
+        saved = drafts[i];
+      document
+        .querySelectorAll("nav button")
+        .forEach((b, j) => b.setAttribute("aria-pressed", i === j));
+      $("#item").value = saved?.[0] ?? label;
+      $("#fields").replaceChildren();
+      [
+        ...params,
+        ["Allowance (%)", 5],
+        ["Rate (₹/" + units[i] + ")", 0],
+      ].forEach(([key, val], j) => {
+        let l = document.createElement("label"),
+          x = document.createElement("input"),
+          dim = ["Length", "Width", "Depth", "Height", "Cut length"].includes(
+            key,
+          );
+        l.textContent = key + (dim ? " (" + $("#unit").value + ")" : "");
+        x.type = "number";
+        x.inputMode = "decimal";
+        x.step = /count|per box/i.test(key) ? 1 : "any";
+        x.required = true;
+        x.min = /Openings|Allowance|Rate/.test(key) ? 0 : x.step === "1" ? 1 : 0.000001;
+        if (key.startsWith("Allowance")) x.max = 100;
+        x.dataset.dim = dim ? "yes" : "no";
+        x.value =
+          saved?.[j + 1] ??
+          (dim ? +(val / factors[$("#unit").value]).toFixed(13) : val);
+        l.append(x);
+        $("#fields").append(l);
+      });
+      update();
+    }
+    function update() {
+      const inputs = [...document.querySelectorAll("#fields input")],
+        u = $("#unit").value;
+      current = null;
+      $(".add").disabled = true;
+      $("#details").replaceChildren();
+      try {
+        if (inputs.some((x) => !x.validity.valid))
+          throw Error(
+            "Check positive dimensions, whole counts and an allowance of 0–100%.",
+          );
+        const v = inputs.map(
+          (x) => +x.value * (x.dataset.dim === "yes" ? factors[u] : 1),
+        );
+        const { qty, cost, extra } = compute(mode, v);
+        $("output").textContent = fmt(qty) + " " + units[mode];
+        for (const [key, val] of [extra, ["Estimated cost", money(cost)]]) {
+          const r = document.createElement("div");
+          r.className = "row";
+          r.textContent = key;
+          const b = document.createElement("b");
+          b.textContent = val;
+          r.append(b);
+          $("#details").append(r);
+        }
+        $("#hint").textContent =
+          notes[mode] + (v.at(-1) === 0 ? " Enter a rate for pricing." : "");
+        current = [
+          $("#item").value.trim() || modes[mode][1],
+          modes[mode][0],
+          qty,
+          units[mode],
+          v.at(-1),
+          cost,
+          inputs
+            .map((x) => x.parentNode.firstChild.textContent + " = " + x.value)
+            .join(" | "),
+        ];
+        $(".add").disabled = false;
+      } catch (err) {
+        $("output").textContent = "—";
+        $("#hint").textContent = err.message;
+      }
+    }
+    function list() {
+      const box = $("#items");
+      box.replaceChildren();
+      if (!rows.length)
+        box.textContent = "Add items above to build your estimate.";
+      rows.forEach(([name, type, q, u, rate, cost], i) => {
+        const r = document.createElement("div");
+        r.className = "row";
+        for (const s of [name + " · " + type, fmt(q) + " " + u, money(cost)]) {
+          let t = document.createElement("span");
+          t.textContent = s;
+          r.append(t);
+        }
+        const del = document.createElement("button");
+        del.textContent = "×";
+        del.setAttribute("aria-label", "Remove " + name);
+        del.onclick = () => {
+          rows.splice(i, 1);
+          list();
+        };
+        r.append(del);
+        box.append(r);
+      });
+      $("#total").textContent = money(rows.reduce((s, r) => s + r[5], 0));
+      $("#csv").disabled = !rows.length;
+    }
+    modes.forEach(([n], i) => {
+      let b = document.createElement("button");
+      b.textContent = n;
+      b.onclick = () => render(i);
+      $("nav").append(b);
+    });
+    let old = "m";
+    $("#unit").onchange = () => {
+      const ratio = factors[old] / factors[$("#unit").value];
+      old = $("#unit").value;
+      document.querySelectorAll("[data-dim=yes]").forEach((x) => {
+        if (x.value) x.value = +(x.value * ratio).toFixed(13);
+      });
+      drafts.forEach((d, i) => {
+        if (i !== mode)
+          modes[i].slice(2).forEach(([key], j) => {
+            if (
+              !key.includes("(") &&
+              key !== "Count" &&
+              key !== "Bar count" &&
+              key !== "Tiles per box" &&
+              d[j + 1]
+            )
+              d[j + 1] = +(d[j + 1] * ratio).toFixed(13);
+          });
+      });
+      render(mode);
+    };
+    $("section").oninput = update;
+    $(".add").onclick = () => {
+      if (current) {
+        rows.push(current);
+        list();
+        $(".add").disabled = true;
+        $(".add").textContent = "Added ✓";
+        setTimeout(() => {
+          $(".add").textContent = "+ Add to estimate";
+          update();
+        }, 850);
+      }
+    };
+    $("#csv").onclick = () => {
+      const quote = (x) =>
+        '"' +
+        String(x)
+          .replace(/^[=+@-]/, "'$&")
+          .replaceAll('"', '""') +
+        '"';
+      const data = [
+        ["Item", "Work", "Quantity", "Unit", "Rate INR", "Cost INR", "Inputs"],
+        ...rows,
+        ["Total", "", "", "", "", rows.reduce((s, r) => s + r[5], 0), ""],
+      ];
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(
+        new Blob(
+          ["\uFEFF" + data.map((r) => r.map(quote).join(",")).join("\r\n")],
+          { type: "text/csv" },
+        ),
+      );
+      a.download = "Seihn-estimate.csv";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+    };
+    render(0);
+    list();
+  </script>
+</html>
